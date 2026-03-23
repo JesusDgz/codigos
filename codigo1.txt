@@ -1,0 +1,225 @@
+<script setup>
+import { ref, computed } from 'vue'
+
+// contador
+const contador = ref(0)
+const incrementar = () => contador.value++
+const decrementar = () => contador.value--
+
+// input reactivo
+const texto = ref('')
+
+// lista
+const nuevaTarea = ref('')
+const tareas = ref([])
+
+const agregarTarea = () => {
+  if (!nuevaTarea.value.trim()) return
+
+  tareas.value.push({
+    id: Date.now(),
+    nombre: nuevaTarea.value,
+    completado: false
+  })
+
+  nuevaTarea.value = ''
+}
+
+const eliminarTarea = (id) => {
+  tareas.value = tareas.value.filter(t => t.id !== id)
+}
+
+const toggleTarea = (tarea) => {
+  tarea.completado = !tarea.completado
+}
+
+// computed
+const totalTareas = computed(() => tareas.value.length)
+const tareasCompletadas = computed(() =>
+  tareas.value.filter(t => t.completado).length
+)
+</script>
+
+<template>
+  <div class="app">
+
+    <h1>Vue 3 Playground</h1>
+
+    <!-- CONTADOR -->
+    <div class="card glass">
+      <h2>Contador</h2>
+      <div class="counter">
+        <button @click="decrementar">−</button>
+        <span>{{ contador }}</span>
+        <button @click="incrementar">+</button>
+      </div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="card glass">
+      <h2>Input Reactivo</h2>
+      <input v-model="texto" placeholder="Escribe algo..." />
+      <p class="live-text">{{ texto }}</p>
+    </div>
+
+    <!-- LISTA -->
+    <div class="card glass">
+      <h2>Lista de Tareas</h2>
+
+      <div class="input-group">
+        <input 
+          v-model="nuevaTarea"
+          placeholder="Nueva tarea..."
+          @keyup.enter="agregarTarea"
+        />
+        <button @click="agregarTarea">+</button>
+      </div>
+
+      <ul>
+        <li v-for="tarea in tareas" :key="tarea.id">
+          
+          <span 
+            @click="toggleTarea(tarea)"
+            :class="{ done: tarea.completado }"
+          >
+            {{ tarea.nombre }}
+          </span>
+
+          <button class="delete" @click="eliminarTarea(tarea.id)">
+            ✕
+          </button>
+        </li>
+      </ul>
+
+      <div class="stats">
+        <span>Total: {{ totalTareas }}</span>
+        <span>✔ {{ tareasCompletadas }}</span>
+      </div>
+    </div>
+
+  </div>
+</template>
+
+<style scoped>
+/* Fondo moderno */
+.app {
+  min-height: 100vh;
+  padding: 40px 20px;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: white;
+}
+
+/* Título */
+h1 {
+  text-align: center;
+  margin-bottom: 40px;
+  font-weight: 600;
+}
+
+/* Cards tipo glassmorphism */
+.card {
+  max-width: 500px;
+  margin: 0 auto 25px;
+  padding: 20px;
+  border-radius: 16px;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+/*  Contador */
+.counter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.counter span {
+  font-size: 40px;
+  font-weight: bold;
+}
+
+/*  Botones */
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: 16px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: white;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  opacity: 0.9;
+}
+
+/*  Inputs */
+input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+/*  Grupo input */
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+/*  Lista */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+li span {
+  cursor: pointer;
+}
+
+/*  Completado */
+.done {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/*  Botón eliminar */
+.delete {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+/*  Stats */
+.stats {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+/* Texto en vivo */
+.live-text {
+  margin-top: 10px;
+  opacity: 0.8;
+  font-style: italic;
+}
+</style>
